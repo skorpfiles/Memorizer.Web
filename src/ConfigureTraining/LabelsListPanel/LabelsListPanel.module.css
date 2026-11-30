@@ -1,0 +1,18 @@
+.label-item {
+    margin-top: 0.35rem;
+}
+
+.delete-button {
+    margin-left: 0.5rem;
+    padding: 0.5rem;
+    cursor: pointer;
+}
+
+.add-button-row {
+    margin-top: 0.5rem;
+}
+
+.empty-note {
+    margin-top: 0.35rem;
+    color: gray;
+}
