@@ -19,7 +19,7 @@ function Questionnaire(props) {
                 )
                 }
                 {(mouseOnElement) && (
-                    <button className={styles['over-button-icon']}
+                    <button type='button' className={styles['over-button-icon']}
                         onClick={props.deleteQuestionnaire}
                     >
                         <img src={DeleteIcon} alt='Delete' width='12px' />
