@@ -1,3 +1,15 @@
 .stats-text{
     margin-top: 0.25rem;
 }
+
+.checkbox-row {
+    margin-top: 0.7rem;
+}
+
+.checkbox {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin: 0 0.5rem 0 0;
+    accent-color: #002060;
+    cursor: pointer;
+}

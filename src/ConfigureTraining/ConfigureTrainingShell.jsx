@@ -2,6 +2,7 @@ import { FormProvider } from 'react-hook-form';
 import InputWithValidation from '../Controls/InputWithValidation';
 import QuestionnairesListForTrainingPanel from './QuestionnairesListPanel/QuestionnairesListForTrainingPanel';
 import TrainingLengthOption from './TrainingLengthOption';
+import LabelsListPanel from './LabelsListPanel/LabelsListPanel';
 import styles from './ConfigureTrainingShell.module.css';
 
 function ConfigureTrainingShell(props) {
@@ -63,6 +64,19 @@ function ConfigureTrainingShell(props) {
                             handleDeleteQuestionnaire={props.handleDeleteQuestionnaire}
                         />
                         <div className={`central-text ${styles['stats-text']}`}>{statsText}</div>
+                    </div>
+                    <div className='group-inside-panel--2x-margin column'>
+                        <label htmlFor='labelsListPanel' className='font--main-for-small-labels'>Labels:</label>
+                        <LabelsListPanel />
+                        <div className={`row ${styles['checkbox-row']}`}>
+                            <input
+                                type='checkbox'
+                                id='shouldBeAllLabelsInQuestion'
+                                className={styles['checkbox']}
+                                {...props.formMethods.register('shouldBeAllLabelsInQuestion')}
+                            />
+                            <label htmlFor='shouldBeAllLabelsInQuestion' className='font--main-for-controls'>All questions should have all the labels</label>
+                        </div>
                     </div>
                     <TrainingLengthOption
                         radioButtonId='questionsCountRadioButton'

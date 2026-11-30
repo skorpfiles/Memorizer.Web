@@ -16,7 +16,9 @@ function ConfigureTrainingPage() {
         trainingLengthRadioGroup: 'questionsCountRadioButton',
         trainingName: 'My Training',
         newQuestionsFraction: 0.25,
-        penaltyQuestionsFraction: 0.25
+        penaltyQuestionsFraction: 0.25,
+        labels: [], //{ name: ... }
+        shouldBeAllLabelsInQuestion: false
     };
     const methods = useForm({ defaultValues });
 
@@ -245,6 +247,8 @@ function ConfigureTrainingPage() {
                         methods.setValue('newQuestionsFraction', result.newQuestionsFraction);
                         methods.setValue('penaltyQuestionsFraction', result.penaltyQuestionsFraction);
                         methods.setValue('trainingLengthRadioGroup', result.lengthType === 'questionsCount' ? 'questionsCountRadioButton' : 'timeRadioButton');
+                        methods.setValue('labels', (result.labels ?? []).map(label => ({ name: label })));
+                        methods.setValue('shouldBeAllLabelsInQuestion', !!result.shouldBeAllLabelsInQuestion);
                         dispatchLoadTrainingState('setSuccess');
                         await refreshStatsFuncRef.current(selectedQuestionnaires);
                     }
@@ -383,7 +387,9 @@ function ConfigureTrainingPage() {
             timeMinutes: data.time ? parseInt(data.time, 10) : 0,
             newQuestionsFraction: parseFloat(data.newQuestionsFraction),
             penaltyQuestionsFraction: parseFloat(data.penaltyQuestionsFraction),
-            questionnairesIds: trainingStatus.selectedQuestionnaires.map(q => q.id)
+            questionnairesIds: trainingStatus.selectedQuestionnaires.map(q => q.id),
+            labels: [...new Set((data.labels ?? []).map(label => label.name.trim()))],
+            shouldBeAllLabelsInQuestion: !!data.shouldBeAllLabelsInQuestion
         };
 
         if (!createNew) {
