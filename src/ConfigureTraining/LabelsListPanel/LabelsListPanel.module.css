@@ -1,18 +1,7 @@
-.label-item {
-    margin-top: 0.35rem;
-}
-
-.delete-button {
-    margin-left: 0.5rem;
-    padding: 0.5rem;
-    cursor: pointer;
-}
-
-.add-button-row {
-    margin-top: 0.5rem;
-}
-
-.empty-note {
-    margin-top: 0.35rem;
-    color: gray;
+.new-label-input {
+    flex: 1 0 12rem;
+    margin: 0.35rem;
+    padding: 0.25rem 0.35rem;
+    border: 0.15rem solid black;
+    box-sizing: border-box;
 }

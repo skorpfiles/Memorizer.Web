@@ -66,7 +66,7 @@ function ConfigureTrainingShell(props) {
                         <div className={`central-text ${styles['stats-text']}`}>{statsText}</div>
                     </div>
                     <div className='group-inside-panel--2x-margin column'>
-                        <label htmlFor='labelsListPanel' className='font--main-for-small-labels'>Labels:</label>
+                        <label htmlFor='newLabel' className='font--main-for-small-labels'>Labels:</label>
                         <LabelsListPanel />
                         <div className={`row ${styles['checkbox-row']}`}>
                             <input
