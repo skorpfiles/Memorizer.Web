@@ -1,12 +1,26 @@
 import ConfigureTrainingShell from '../../ConfigureTraining/ConfigureTrainingShell';
-import { useState, useReducer, useEffect, useCallback, useRef } from 'react';
+import { useState, useReducer, useEffect } from 'react';
 import { callApi } from '../../Utils/GlobalUtils';
 import SelectQuestionnairePage from './SelectQuestionnairePage';
 import ReturnToPage from '../../ReturnToPage';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import LoadingPage from '../LoadingPage';
+
+const questionnairesStatsInitialState = {
+    stats: {
+        questionsTotalCount: 0,
+        newQuestionsCount: 0,
+        recheckedQuestionsCount: 0,
+        maxTimeToTrainMinutes: 0
+    },
+    isLoading: false,
+    isFinished: false,
+    isSuccessful: false,
+    isError: false,
+    errorMessage: null
+};
 
 function ConfigureTrainingPage() {
 
@@ -22,10 +36,23 @@ function ConfigureTrainingPage() {
     };
     const methods = useForm({ defaultValues });
 
+    //------- Training Status -------//
+
+    const [trainingStatus, setTrainingStatus] = useState({
+        id: null,
+        name: 'My Training',
+        selectedQuestionnaires: [],
+        trainingLengthAsQuestionsCount: true,
+        newQuestionsFraction: 0.25,
+        penaltyQuestionsFraction: 0.25
+    });
+
     //------- Calculating Stats -------//
 
     const questionnairesStatsReducer = (state, action) => {
         switch (action.type) {
+            case 'reset':
+                return questionnairesStatsInitialState;
             case 'setIsLoading':
                 return {
                     ...state,
@@ -37,13 +64,7 @@ function ConfigureTrainingPage() {
                 };
             case 'setSuccess':
                 return {
-                    questionnaires: action.questionnaires,
-                    stats: {
-                        questionsTotalCount: action.questionsTotalCount,
-                        newQuestionsCount: action.newQuestionsCount,
-                        recheckedQuestionsCount: action.recheckedQuestionsCount,
-                        maxTimeToTrainMinutes: action.maxTimeToTrainMinutes
-                    },
+                    stats: action.stats,
                     isLoading: false,
                     isFinished: true,
                     isSuccessful: true,
@@ -64,113 +85,64 @@ function ConfigureTrainingPage() {
         }
     }
 
-    const [questionnairesStats, dispatchQuestionnairesStats] = useReducer(questionnairesStatsReducer, {
-        questionnaires: [], //{ id : ..., filled: ..., maxTimeToTrainMinutes : ... }
-        stats: {
-            questionsTotalCount: 0,
-            newQuestionsCount: 0,
-            recheckedQuestionsCount: 0,
-            maxTimeToTrainMinutes: 0
-        },
-        isLoading: false,
-        isFinished: false,
-        isSuccessful: false,
-        isError: false,
-        errorMessage: null
+    const [questionnairesStats, dispatchQuestionnairesStats] = useReducer(questionnairesStatsReducer, questionnairesStatsInitialState);
+
+    //The stats depend on the selected questionnaires and on the labels filter, so they are requested again whenever any of them changes.
+    const [watchedLabels, watchedShouldBeAllLabelsInQuestion] = useWatch({
+        control: methods.control,
+        name: ['labels', 'shouldBeAllLabelsInQuestion']
     });
-
-    const refreshStatsFuncRef = useRef();
-    const refreshStatsFunc = useCallback(async (newTrainingStatusSelectedQuestionnaires) => {
-        try {
-            dispatchQuestionnairesStats({ type: 'setIsLoading' });
-
-            let newQuestionnairesStatsItems = [];
-            let newQuestionsTotalCount = 0;
-            let newNewQuestionsCount = 0;
-            let newRecheckedQuestionsCount = 0;
-
-            //refresh stats items list by adding/deleting absent elements, calculate known values
-            newTrainingStatusSelectedQuestionnaires.forEach(questionnaire => {
-                let newQuestionnaireStats = questionnairesStats.questionnaires.find(q => q.id === questionnaire.id);
-                if (newQuestionnaireStats === undefined) {
-                    newQuestionnaireStats = {
-                        id: questionnaire.id,
-                        filled: false,
-                        totalTrainingTimeSeconds: null
-                    };
-                }
-                newQuestionnairesStatsItems = [
-                    ...newQuestionnairesStatsItems,
-                    newQuestionnaireStats
-                ];
-
-                newQuestionsTotalCount += questionnaire.countsOfQuestions.total;
-                newNewQuestionsCount += questionnaire.countsOfQuestions.new;
-                newRecheckedQuestionsCount += questionnaire.countsOfQuestions.rechecked;
-            });
-
-            //refresh stats for unfilled items
-            const processQuestionnaireStatsItem = async (questionnaireStatsItem) => {
-                if (!questionnaireStatsItem.filled) {
-                    const response = await callApi(`/Repository/Questionnaire/${questionnaireStatsItem.id}?calculateTime=true`, 'GET', accessToken);
-                    if (response.ok) {
-                        const result = await response.json();
-                        return ({
-                            id: questionnaireStatsItem.id,
-                            filled: true,
-                            totalTrainingTimeSeconds: result.totalTrainingTimeSeconds
-                        });
-                    }
-                    else {
-                        throw new Error('Unable to get questionnaire stats.');
-                    }
-                }
-                else {
-                    return questionnaireStatsItem;
-                }
-            }
-
-            const processQuestionnairesResults = await Promise.all(newQuestionnairesStatsItems.map(processQuestionnaireStatsItem));
-
-            //set state
-
-            let maxTimeToTrainMinutes = processQuestionnairesResults.reduce(((acc, value) => acc + Math.floor(value.totalTrainingTimeSeconds / 60)), 0);
-            if (maxTimeToTrainMinutes < 1) {
-                maxTimeToTrainMinutes = 1;
-            }
-
-            dispatchQuestionnairesStats({
-                type: 'setSuccess',
-                questionnaires: processQuestionnairesResults,
-                questionsTotalCount: newQuestionsTotalCount,
-                newQuestionsCount: newNewQuestionsCount,
-                recheckedQuestionsCount: newRecheckedQuestionsCount,
-                maxTimeToTrainMinutes
-            });
-        }
-        catch (error) {
-            console.log(error);
-            dispatchQuestionnairesStats({
-                type: 'setError',
-                errorMessage: error
-            });
-        }
-    }, [accessToken, questionnairesStats]);
+    const hasSelectedQuestionnaires = trainingStatus.selectedQuestionnaires.length > 0;
+    //Serialized so the effect below compares the request by its content rather than by array references.
+    const questionsCountsRequestBody = JSON.stringify({
+        questionnairesIds: trainingStatus.selectedQuestionnaires.map(questionnaire => questionnaire.id),
+        labels: watchedLabels ?? [],
+        shouldBeAllLabelsInQuestion: !!watchedShouldBeAllLabelsInQuestion
+    });
 
     useEffect(() => {
-        refreshStatsFuncRef.current = refreshStatsFunc;
-    });
+        if (!hasSelectedQuestionnaires) {
+            dispatchQuestionnairesStats({ type: 'reset' });
+            return;
+        }
 
-    //------- Training Status -------//
+        let isOutdated = false; //set when a newer request replaces this one, so a late response cannot overwrite the newer stats
 
-    const [trainingStatus, setTrainingStatus] = useState({
-        id: null,
-        name: 'My Training',
-        selectedQuestionnaires: [],
-        trainingLengthAsQuestionsCount: true,
-        newQuestionsFraction: 0.25,
-        penaltyQuestionsFraction: 0.25
-    });
+        const loadQuestionsCounts = async () => {
+            dispatchQuestionnairesStats({ type: 'setIsLoading' });
+            try {
+                const response = await callApi('/Repository/Questionnaires/QuestionsCounts', 'POST', accessToken, questionsCountsRequestBody);
+                if (!response.ok) {
+                    throw new Error(`Unable to get questions counts: ${response.status}.`);
+                }
+                const result = await response.json();
+                if (isOutdated) {
+                    return;
+                }
+                dispatchQuestionnairesStats({
+                    type: 'setSuccess',
+                    stats: {
+                        questionsTotalCount: result.countsOfQuestions?.total ?? 0,
+                        newQuestionsCount: result.countsOfQuestions?.new ?? 0,
+                        recheckedQuestionsCount: result.countsOfQuestions?.rechecked ?? 0,
+                        maxTimeToTrainMinutes: Math.max(1, Math.floor((result.totalTrainingTimeSeconds ?? 0) / 60))
+                    }
+                });
+            }
+            catch (error) {
+                if (isOutdated) {
+                    return;
+                }
+                console.log(error);
+                dispatchQuestionnairesStats({ type: 'setError', errorMessage: error.message });
+            }
+        };
+        loadQuestionsCounts();
+
+        return () => {
+            isOutdated = true;
+        };
+    }, [accessToken, hasSelectedQuestionnaires, questionsCountsRequestBody]);
 
     //------- Load Training By ID -------//
 
@@ -250,7 +222,6 @@ function ConfigureTrainingPage() {
                         methods.setValue('labels', result.labels ?? []);
                         methods.setValue('shouldBeAllLabelsInQuestion', !!result.shouldBeAllLabelsInQuestion);
                         dispatchLoadTrainingState('setSuccess');
-                        await refreshStatsFuncRef.current(selectedQuestionnaires);
                     }
                     else {
                         const result = await response.json();
@@ -278,24 +249,21 @@ function ConfigureTrainingPage() {
     //------- UI filling and handling -------//
 
     const handleAddingAnotherQuestionnaire = () => setSelectQuestionnairePageIsShown(true);
-    const handleDeleteQuestionnaire = async (id) => {
-        const newSelectedQuestionnaires = trainingStatus.selectedQuestionnaires.filter(questionnaire => questionnaire.id !== id);
+    //the stats are refreshed by the effect watching the selected questionnaires
+    const handleDeleteQuestionnaire = (id) => {
         setTrainingStatus(prevState => ({
             ...prevState,
-            selectedQuestionnaires: newSelectedQuestionnaires
+            selectedQuestionnaires: prevState.selectedQuestionnaires.filter(questionnaire => questionnaire.id !== id)
         }));
-        await refreshStatsFunc(newSelectedQuestionnaires);
     };
-    const handleConfirmingAddingQuestionnaire = async (addedQuestionnaire) => {
-        const newSelectedQuestionnaires = [
-            ...trainingStatus.selectedQuestionnaires,
-            addedQuestionnaire
-        ]
+    const handleConfirmingAddingQuestionnaire = (addedQuestionnaire) => {
         setTrainingStatus(prevState => ({
             ...prevState,
-            selectedQuestionnaires: newSelectedQuestionnaires
+            selectedQuestionnaires: [
+                ...prevState.selectedQuestionnaires,
+                addedQuestionnaire
+            ]
         }));
-        refreshStatsFunc(newSelectedQuestionnaires).catch(console.error);
         setSelectQuestionnairePageIsShown(false);
     }
     const handleSettingTrainingLength = (value) => {

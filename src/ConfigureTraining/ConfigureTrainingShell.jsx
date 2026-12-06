@@ -63,7 +63,6 @@ function ConfigureTrainingShell(props) {
                             handleAddingAnotherQuestionnaire={props.handleAddingAnotherQuestionnaire}
                             handleDeleteQuestionnaire={props.handleDeleteQuestionnaire}
                         />
-                        <div className={`central-text ${styles['stats-text']}`}>{statsText}</div>
                     </div>
                     <div className='group-inside-panel--2x-margin column'>
                         <label htmlFor='newLabel' className='font--main-for-small-labels'>Labels:</label>
@@ -77,6 +76,7 @@ function ConfigureTrainingShell(props) {
                             />
                             <label htmlFor='shouldBeAllLabelsInQuestion' className='font--main-for-controls'>All questions should have all the labels</label>
                         </div>
+                        <div className={`central-text ${styles['stats-text']}`}>{statsText}</div>
                     </div>
                     <TrainingLengthOption
                         radioButtonId='questionsCountRadioButton'
