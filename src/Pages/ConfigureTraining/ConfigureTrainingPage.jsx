@@ -32,7 +32,8 @@ function ConfigureTrainingPage() {
         newQuestionsFraction: 0.25,
         penaltyQuestionsFraction: 0.25,
         labels: [], //label names (strings)
-        shouldBeAllLabelsInQuestion: false
+        shouldBeAllLabelsInQuestion: false,
+        labelsShouldBeAbsent: false
     };
     const methods = useForm({ defaultValues });
 
@@ -88,16 +89,17 @@ function ConfigureTrainingPage() {
     const [questionnairesStats, dispatchQuestionnairesStats] = useReducer(questionnairesStatsReducer, questionnairesStatsInitialState);
 
     //The stats depend on the selected questionnaires and on the labels filter, so they are requested again whenever any of them changes.
-    const [watchedLabels, watchedShouldBeAllLabelsInQuestion] = useWatch({
+    const [watchedLabels, watchedShouldBeAllLabelsInQuestion, watchedLabelsShouldBeAbsent] = useWatch({
         control: methods.control,
-        name: ['labels', 'shouldBeAllLabelsInQuestion']
+        name: ['labels', 'shouldBeAllLabelsInQuestion', 'labelsShouldBeAbsent']
     });
     const hasSelectedQuestionnaires = trainingStatus.selectedQuestionnaires.length > 0;
     //Serialized so the effect below compares the request by its content rather than by array references.
     const questionsCountsRequestBody = JSON.stringify({
         questionnairesIds: trainingStatus.selectedQuestionnaires.map(questionnaire => questionnaire.id),
         labels: watchedLabels ?? [],
-        shouldBeAllLabelsInQuestion: !!watchedShouldBeAllLabelsInQuestion
+        shouldBeAllLabelsInQuestion: !!watchedShouldBeAllLabelsInQuestion,
+        labelsShouldBeAbsent: !!watchedLabelsShouldBeAbsent
     });
 
     useEffect(() => {
@@ -221,6 +223,7 @@ function ConfigureTrainingPage() {
                         methods.setValue('trainingLengthRadioGroup', result.lengthType === 'questionsCount' ? 'questionsCountRadioButton' : 'timeRadioButton');
                         methods.setValue('labels', result.labels ?? []);
                         methods.setValue('shouldBeAllLabelsInQuestion', !!result.shouldBeAllLabelsInQuestion);
+                        methods.setValue('labelsShouldBeAbsent', !!result.labelsShouldBeAbsent);
                         dispatchLoadTrainingState('setSuccess');
                     }
                     else {
@@ -357,7 +360,8 @@ function ConfigureTrainingPage() {
             penaltyQuestionsFraction: parseFloat(data.penaltyQuestionsFraction),
             questionnairesIds: trainingStatus.selectedQuestionnaires.map(q => q.id),
             labels: data.labels ?? [],
-            shouldBeAllLabelsInQuestion: !!data.shouldBeAllLabelsInQuestion
+            shouldBeAllLabelsInQuestion: !!data.shouldBeAllLabelsInQuestion,
+            labelsShouldBeAbsent: !!data.labelsShouldBeAbsent
         };
 
         if (!createNew) {
