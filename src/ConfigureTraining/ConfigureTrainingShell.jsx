@@ -1,4 +1,4 @@
-import { FormProvider } from 'react-hook-form';
+import { FormProvider, useWatch } from 'react-hook-form';
 import InputWithValidation from '../Controls/InputWithValidation';
 import QuestionnairesListForTrainingPanel from './QuestionnairesListPanel/QuestionnairesListForTrainingPanel';
 import TrainingLengthOption from './TrainingLengthOption';
@@ -7,6 +7,12 @@ import styles from './ConfigureTrainingShell.module.css';
 
 function ConfigureTrainingShell(props) {
     let statsText, questionsCountRadioButtonNote = '', timeRadioButtonNote = '(minutes)';
+
+    //with the labels required to be absent, the "all the labels" option means a question is excluded only when it has all of them at once
+    const labelsShouldBeAbsent = useWatch({ control: props.formMethods.control, name: 'labelsShouldBeAbsent' });
+    const shouldBeAllLabelsInQuestionText = labelsShouldBeAbsent
+        ? 'Every question should NOT have all the labels simultaneously'
+        : 'All questions should have all the labels';
 
     if (props.questionnairesStats.isLoading) {
         statsText = 'Loading...';
@@ -70,11 +76,20 @@ function ConfigureTrainingShell(props) {
                         <div className={`row ${styles['checkbox-row']}`}>
                             <input
                                 type='checkbox'
+                                id='labelsShouldBeAbsent'
+                                className={styles['checkbox']}
+                                {...props.formMethods.register('labelsShouldBeAbsent')}
+                            />
+                            <label htmlFor='labelsShouldBeAbsent' className='font--main-for-controls'>Questions should NOT have the labels</label>
+                        </div>
+                        <div className={`row ${styles['checkbox-row']}`}>
+                            <input
+                                type='checkbox'
                                 id='shouldBeAllLabelsInQuestion'
                                 className={styles['checkbox']}
                                 {...props.formMethods.register('shouldBeAllLabelsInQuestion')}
                             />
-                            <label htmlFor='shouldBeAllLabelsInQuestion' className='font--main-for-controls'>All questions should have all the labels</label>
+                            <label htmlFor='shouldBeAllLabelsInQuestion' className='font--main-for-controls'>{shouldBeAllLabelsInQuestionText}</label>
                         </div>
                         <div className={`central-text ${styles['stats-text']}`}>{statsText}</div>
                     </div>
