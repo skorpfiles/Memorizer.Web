@@ -6,6 +6,11 @@
     margin-top: 0.7rem;
 }
 
+.dont-change-ratings-row {
+    justify-content: center;
+    margin-bottom: 0.7rem;
+}
+
 .checkbox {
     width: 1.2rem;
     height: 1.2rem;

@@ -7,10 +7,12 @@ import { DEMO_QUESTIONS_MODE } from '../TestData/TrainingDataForTest';
 export const useSendQuestionAnswer = () => {
     const dispatch = useDispatch();
     const accessToken = useSelector(state => state.user.accessToken);
+    const isUnrated = useSelector(state => state.trainingState.isUnrated);
 
     return useCallback(async (sentData) => {
         dispatch(answerSendingStateActions.setInProcess());
-        if (!DEMO_QUESTIONS_MODE) {
+        //in an unrated training the answer is not sent, so the backend does not change the question's rating and penalty points
+        if (!DEMO_QUESTIONS_MODE && !isUnrated) {
             try {
                 const response = await callApi('/Training/UpdateQuestionStatus', 'POST', accessToken, JSON.stringify({
                     questionId: sentData.questionId,
@@ -39,5 +41,5 @@ export const useSendQuestionAnswer = () => {
             dispatch(answerSendingStateActions.setSuccessfulSending());
             return true;
         }
-    }, [accessToken, dispatch]);
+    }, [accessToken, isUnrated, dispatch]);
 }

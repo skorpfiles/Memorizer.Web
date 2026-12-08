@@ -178,11 +178,23 @@ function ConfigureTrainingShell(props) {
                         />
                     </div>
 
-                    <div className='group-inside-panel--2x-margin display-flex'>
-                        <input type='submit'
-                            className='main-button increased-button-height central-button--small-width font--main-for-controls border-radius-big'
-                            disabled={!props.trainingStatus.selectedQuestionnaires || props.trainingStatus.selectedQuestionnaires.length === 0}
-                            value='Start Training!' />
+                    <div className='group-inside-panel--2x-margin'>
+                        {/* applies to this run only: it is not saved with the training */}
+                        <div className={`row ${styles['dont-change-ratings-row']}`}>
+                            <input
+                                type='checkbox'
+                                id='dontChangeRatings'
+                                className={styles['checkbox']}
+                                {...props.formMethods.register('dontChangeRatings')}
+                            />
+                            <label htmlFor='dontChangeRatings' className='font--main-for-controls'>Don't change ratings and penalty points</label>
+                        </div>
+                        <div className='display-flex'>
+                            <input type='submit'
+                                className='main-button increased-button-height central-button--small-width font--main-for-controls border-radius-big'
+                                disabled={!props.trainingStatus.selectedQuestionnaires || props.trainingStatus.selectedQuestionnaires.length === 0}
+                                value='Start Training!' />
+                        </div>
                     </div>
                     <div className='group-inside-panel--2x-margin'>
                         Add the next page to your bookmarks if you want to have a quick direct access to starting this training.

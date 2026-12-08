@@ -9,12 +9,15 @@ import { useSearchParams } from 'react-router-dom';
 import { callApi } from '../Utils/GlobalUtils';
 import { trainingStateActions } from '../ReduxStore/training';
 import { GetTrainingQuestionsForEveryType, DEMO_QUESTIONS_MODE } from '../TestData/TrainingDataForTest';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 function TrainingRouteElement() {
     const setWallpaperView = useWallpaperViewDispatcher();
 
     const [searchParams,] = useSearchParams();
+
+    //set by the Configure Training page when "Don't change ratings and penalty points" is checked; a direct link to the training starts a rated one
+    const isUnrated = !!useLocation().state?.isUnrated;
 
     const questionsForTrainingReducer = (state, action) => {
         switch (action.type) {
@@ -82,7 +85,8 @@ function TrainingRouteElement() {
                         dispatch(trainingStateActions.startTraining({
                             trainingId,
                             trainingName: result.name,
-                            questions: result.questions
+                            questions: result.questions,
+                            isUnrated
                         }));
                         dispatchQuestionsForTrainingState({ type: 'setSuccess' });
                     }
@@ -101,7 +105,7 @@ function TrainingRouteElement() {
         else {
             dispatchQuestionsForTrainingState({ type: 'setError', errorMessage: 'Incorrect training ID.' });
         }
-    }, [searchParams, dispatch, accessToken]);
+    }, [searchParams, isUnrated, dispatch, accessToken]);
 
     let mainContent = null;
     if (!questionsForTrainingState.loadingSucceed) {
