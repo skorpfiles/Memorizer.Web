@@ -1,5 +1,5 @@
 import ConfigureTrainingShell from '../../ConfigureTraining/ConfigureTrainingShell';
-import { useState, useReducer, useEffect } from 'react';
+import { useState, useReducer, useEffect, useRef } from 'react';
 import { callApi } from '../../Utils/GlobalUtils';
 import SelectQuestionnairePage from './SelectQuestionnairePage';
 import ReturnToPage from '../../ReturnToPage';
@@ -33,7 +33,8 @@ function ConfigureTrainingPage() {
         penaltyQuestionsFraction: 0.25,
         labels: [], //label names (strings)
         shouldBeAllLabelsInQuestion: false,
-        labelsShouldBeAbsent: false
+        labelsShouldBeAbsent: false,
+        dontChangeRatings: false //not saved with the training: it is passed to the training page only for this run
     };
     const methods = useForm({ defaultValues });
 
@@ -391,8 +392,12 @@ function ConfigureTrainingPage() {
 
     const navigate = useNavigate();
 
+    //remembered at submit time, because the form is replaced by the loading page while the training is being saved
+    const isUnratedTrainingRef = useRef(false);
+
     const handleStartTraining = (data) => {
         console.info(data);
+        isUnratedTrainingRef.current = !!data.dontChangeRatings;
         try {
             processUpdateTraining(data, !trainingStatus.id).catch(console.error);
         }
@@ -404,7 +409,8 @@ function ConfigureTrainingPage() {
 
     useEffect(() => {
         if (saveTrainingState.loadingSucceed) {
-            navigate(`/train?id=${saveTrainingState.resultTrainingId}`);
+            //the unrated mode goes in the navigation state rather than in the URL, so a bookmarked training link always starts a rated training
+            navigate(`/train?id=${saveTrainingState.resultTrainingId}`, { state: { isUnrated: isUnratedTrainingRef.current } });
         }
     }, [saveTrainingState.loadingSucceed, saveTrainingState.resultTrainingId, navigate]);
 

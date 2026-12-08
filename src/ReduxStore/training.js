@@ -7,6 +7,7 @@ const trainingStateSlice = createSlice({
     initialState: {
         trainingId: null,
         trainingName: null,
+        isUnrated: false, //when set, the answers are not sent to the backend, so the questions ratings and penalty points do not change
         questions: null,
         questionsCount: null,
         currentQuestionIndex: null,
@@ -23,6 +24,7 @@ const trainingStateSlice = createSlice({
         setDefault(state) {
             state.trainingId = null;
             state.trainingName = null;
+            state.isUnrated = false;
             state.questions = null;
             state.questionsCount = null;
             state.currentQuestionIndex = null;
@@ -39,6 +41,7 @@ const trainingStateSlice = createSlice({
             //set training info
             state.trainingId = action.payload.trainingId;
             state.trainingName = action.payload.trainingName;
+            state.isUnrated = !!action.payload.isUnrated;
 
             //set new questions list
             state.questions = action.payload.questions;
