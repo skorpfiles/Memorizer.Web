@@ -1,0 +1,77 @@
+.container {
+    /* Keeps list markers and backgrounds of the text away from the floating icon on the left. */
+    display: flow-root;
+    overflow-wrap: anywhere;
+}
+
+    .container > :first-child {
+        margin-top: 0;
+    }
+
+    .container > :last-child {
+        margin-bottom: 0;
+    }
+
+    .container h1 {
+        font-size: 1.4em;
+    }
+
+    .container h2 {
+        font-size: 1.25em;
+    }
+
+    .container h3 {
+        font-size: 1.1em;
+    }
+
+    .container h4, .container h5, .container h6 {
+        font-size: 1em;
+    }
+
+    .container img {
+        max-width: 100%;
+        height: auto;
+        vertical-align: middle;
+    }
+
+    .container code {
+        padding: 0 0.2rem;
+        border-radius: 0.2rem;
+        background-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .container pre {
+        padding: 0.3rem;
+        border-radius: 0.2rem;
+        background-color: rgba(0, 0, 0, 0.1);
+        white-space: pre-wrap;
+    }
+
+        .container pre code {
+            padding: 0;
+            background-color: transparent;
+        }
+
+    .container blockquote {
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: 0.6rem;
+        border-left: 0.2rem solid gray;
+    }
+
+    .container table {
+        border-collapse: collapse;
+    }
+
+    .container th, .container td {
+        padding: 0.1rem 0.4rem;
+        border: 1px solid gray;
+    }
+
+/* In a centered text these blocks are placed in the center, but their own lines are still aligned to the left. */
+.centered > ul, .centered > ol, .centered > pre, .centered > blockquote, .centered > table {
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: left;
+}

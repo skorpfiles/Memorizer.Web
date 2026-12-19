@@ -201,6 +201,23 @@ export function GetTrainingQuestionsForEveryType() {
                     myStatus: penaltyPointsStatus,
                     ...standardQuestionData
                 },
+                {
+                    id: 'newMarkdownQuestion',
+                    codeInQuestionnaire: 13,
+                    type: 'untypedAndTypedAnswers',
+                    text: 'New Question With **Markdown** Description:\n\n- correct answer: `life`\n- [link](https://example.com)',
+                    textIsMarkdown: true,
+                    untypedAnswer: '| Untyped | Answer |\n| --- | --- |\n| *Markdown* | Table |',
+                    untypedAnswerIsMarkdown: true,
+                    typedAnswers: [
+                        {
+                            id: 'typedAnswer1ForQuestion13',
+                            text: 'life'
+                        }
+                    ],
+                    myStatus: newStatus,
+                    ...standardQuestionData
+                },
             ]
     }
 }

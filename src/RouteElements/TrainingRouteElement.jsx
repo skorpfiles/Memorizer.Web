@@ -6,7 +6,9 @@ import { useWallpaperViewDispatcher } from '../hooks/useWallpaperViewDispatcher'
 import { useState, useEffect, useReducer } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
+import { useLoadImageLinks } from '../hooks/useLoadImageLinks';
 import { callApi } from '../Utils/GlobalUtils';
+import { findQuestionImageIds } from '../Utils/MarkdownImages';
 import { trainingStateActions } from '../ReduxStore/training';
 import { GetTrainingQuestionsForEveryType, DEMO_QUESTIONS_MODE } from '../TestData/TrainingDataForTest';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -65,6 +67,7 @@ function TrainingRouteElement() {
     const isTrainingResultReady = useSelector(state => state.trainingState.isTrainingResultReady);
 
     const dispatch = useDispatch();
+    const loadImageLinks = useLoadImageLinks();
 
     useEffect(() => {
         setWallpaperView('trainingWallpaper');
@@ -88,6 +91,8 @@ function TrainingRouteElement() {
                             questions: result.questions,
                             isUnrated
                         }));
+                        //not awaited: the training starts at once, with skeletons in place of the images
+                        loadImageLinks(result.questions.flatMap(findQuestionImageIds));
                         dispatchQuestionsForTrainingState({ type: 'setSuccess' });
                     }
                     else {
@@ -105,7 +110,7 @@ function TrainingRouteElement() {
         else {
             dispatchQuestionsForTrainingState({ type: 'setError', errorMessage: 'Incorrect training ID.' });
         }
-    }, [searchParams, isUnrated, dispatch, accessToken]);
+    }, [searchParams, isUnrated, dispatch, accessToken, loadImageLinks]);
 
     let mainContent = null;
     if (!questionsForTrainingState.loadingSucceed) {

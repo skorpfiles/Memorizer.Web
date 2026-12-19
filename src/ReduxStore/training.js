@@ -9,6 +9,7 @@ const trainingStateSlice = createSlice({
         trainingName: null,
         isUnrated: false, //when set, the answers are not sent to the backend, so the questions ratings and penalty points do not change
         questions: null,
+        images: {}, //links to the uploaded images of the questions, by the images IDs; an image without a URL isn't available to the user
         questionsCount: null,
         currentQuestionIndex: null,
         trainingStage: null,
@@ -26,6 +27,7 @@ const trainingStateSlice = createSlice({
             state.trainingName = null;
             state.isUnrated = false;
             state.questions = null;
+            state.images = {};
             state.questionsCount = null;
             state.currentQuestionIndex = null;
             state.trainingStage = null;
@@ -45,6 +47,7 @@ const trainingStateSlice = createSlice({
 
             //set new questions list
             state.questions = action.payload.questions;
+            state.images = {};
             if (state.questions !== null) {
                 state.questionsCount = action.payload.questions.length;
             }
@@ -144,6 +147,15 @@ const trainingStateSlice = createSlice({
         },
         setTrainingResult(state) {
             state.isTrainingResultReady = true;
+        },
+        setImageLinksLoading(state, action) {
+            //an expired link is kept until the new one is received
+            action.payload.imageIds.forEach(id => { state.images[id] = { ...state.images[id], isLoading: true }; });
+        },
+        setImageLinks(state, action) {
+            //the images that aren't available to the user are just absent in the response
+            action.payload.imageIds.forEach(id => { state.images[id] = { url: null }; });
+            action.payload.images.forEach(image => { state.images[image.id] = image; });
         }
     }
 });
