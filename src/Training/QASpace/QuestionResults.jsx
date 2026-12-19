@@ -2,12 +2,14 @@ import QuestionIcon from './question.png';
 import styles from './QuestionResults.module.css';
 import { useSelector } from 'react-redux';
 import PenIcon from './pen.png';
-import MultilineText from '../../Controls/MultilineText';
+import QAText from './QAText';
 
 function QuestionResults() {
     const questionType = useSelector(state => state.trainingState.questions[state.trainingState.currentQuestionIndex].type);
     const questionText = useSelector(state => state.trainingState.questions[state.trainingState.currentQuestionIndex].text);
+    const questionTextIsMarkdown = useSelector(state => state.trainingState.questions[state.trainingState.currentQuestionIndex].textIsMarkdown);
     const untypedAnswer = useSelector(state => state.trainingState.questions[state.trainingState.currentQuestionIndex].untypedAnswer);
+    const untypedAnswerIsMarkdown = useSelector(state => state.trainingState.questions[state.trainingState.currentQuestionIndex].untypedAnswerIsMarkdown);
     const typedAnswers = useSelector(state => state.trainingState.questions[state.trainingState.currentQuestionIndex].typedAnswers);
     const givenTypedAnswers = useSelector(state => state.trainingState.questions[state.trainingState.currentQuestionIndex].givenTypedAnswers);
     const isAnswerCorrect = useSelector(state => state.trainingState.questions[state.trainingState.currentQuestionIndex].isAnswerCorrect);
@@ -60,7 +62,7 @@ function QuestionResults() {
             <div className={styles['question-container']}>
                 <img className='iconic-question--icon' src={QuestionIcon} width='24rem' alt='Question' title='Question' />
                 <div className={`iconic-question--text font--question-above-answer ${styles['question-text']}`}>
-                    <MultilineText text={questionText}/>
+                    <QAText text={questionText} isMarkdown={questionTextIsMarkdown} />
                 </div>
             </div>
 
@@ -75,7 +77,7 @@ function QuestionResults() {
             {typedAnswersMode && untypedAnswerMode && (<div className={styles['separator']} />)}
 
             {untypedAnswerMode && (<div className={`iconic-question--text font--main-for-training-questions border-radius-small ${styles['answer']}`}>
-                <MultilineText text={untypedAnswer}/>
+                <QAText text={untypedAnswer} isMarkdown={untypedAnswerIsMarkdown} />
             </div>)}
             {!untypedAnswerMode && typedAnswersMode && (<div className={`iconic-question--text font--main-for-training-questions border-radius-small ${styles['answer']}`}>{htmlAnswers.map(ans => ans)}</div>)}
             {!untypedAnswerMode && typedAnswersMode && !isAnswerCorrect && !iDontKnow && givenTypedAnswersTexts.length > 0 && (<div className='font--default'>Incorrect answers: {givenTypedAnswersTexts.filter(ans => !typedAnswers.map(ans => ans.text).includes(ans)).join('; ')}</div>)}

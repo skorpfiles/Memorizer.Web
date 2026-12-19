@@ -7,7 +7,7 @@
 
 .inner-container {
     align-items: stretch;
-    height: 15rem;
+    min-height: 15rem;
     justify-content: space-around;
     width: 100%;
 }
