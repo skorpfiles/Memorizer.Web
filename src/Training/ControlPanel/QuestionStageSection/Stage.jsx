@@ -1,4 +1,4 @@
-﻿import styles from './Stage.module.css';
+import styles from './Stage.module.css';
 function Stage(props) {
     return props.isActive ? (
         <div className={`font--notes font--bold ${styles['content']} ${styles['active']}`}>{`► ${props.name}`}</div>
