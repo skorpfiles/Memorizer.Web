@@ -27,11 +27,16 @@ jobs:
         with:
           node-version: '16.x'
 
-      - name: npm install, build, and test
-        run: |
-          npm install
-          npm run build --if-present
-          npm run test --if-present
+      # Each command has its own step: in a multi-line PowerShell step only the last exit code counts,
+      # so a failed build would be hidden by the tests passing after it.
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build
+        run: npm run build --if-present
+
+      - name: Test
+        run: npm run test --if-present
           
       - name: Zip Release
         # You may pin to the exact commit or the version.

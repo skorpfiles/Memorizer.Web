@@ -182,7 +182,7 @@ function ConfigureTrainingPage() {
         }
     }
 
-    const [loadTrainingState, dispatchLoadTrainingState] = useReducer(loadTrainingReducer, {
+    const [, dispatchLoadTrainingState] = useReducer(loadTrainingReducer, {
         isLoading: false,
         loadingFinished: false,
         loadingSucceed: false,
